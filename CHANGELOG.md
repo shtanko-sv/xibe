@@ -99,6 +99,10 @@ All notable changes to xibe (called agentty up to 0.9.77). Versions follow [SemV
   save was lost. `/new` and `/compact` are saved before their turn ends.
 - **Editors (ACP): a tool that timed out stays failed.** Output it printed on
   the way out set its card back to running for good.
+- **Linux and Apple Silicon get this release.** 0.9.85 was published without
+  their binaries: its Linux builds were stopped at a 45-minute limit they
+  have never fit in and the Apple Silicon build never got a machine, so the
+  packages, Homebrew and the AUR did not get it either.
 
 ## [0.9.85] - 2026-12-25
 

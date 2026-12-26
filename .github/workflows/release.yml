@@ -148,7 +148,10 @@ jobs:
     name: linux x86_64
     needs: prepare
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # The static build alone has taken 30 to 95 minutes (v0.9.83, v0.9.84).
+    # At 45 all three Linux legs of v0.9.85 were cut off mid-compile and the
+    # release shipped without a Linux binary.
+    timeout-minutes: 180
     env:
       TAG: ${{ needs.prepare.outputs.tag }}
     steps:
@@ -277,7 +280,7 @@ jobs:
     # real ARM silicon this finishes in ~the same time as the x86_64 leg, so
     # aarch64 is a first-class fast arch again and nothing waits on it.
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 45
+    timeout-minutes: 180
     env:
       TAG: ${{ needs.prepare.outputs.tag }}
     steps:
@@ -402,7 +405,7 @@ jobs:
     name: linux i686
     needs: prepare
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 180
     env:
       TAG: ${{ needs.prepare.outputs.tag }}
     steps:
