@@ -94,19 +94,32 @@ jobs:
                 echo "delete surplus sccache: $key"
                 gh api -X DELETE "repos/$REPO/actions/caches/$id" >/dev/null || true
               done
+          # Newest PER REF, and an empty entry is never the newest.
+          #
+          # A cache saved by a pull request's run belongs to refs/pull/N/merge
+          # and master cannot restore it, but it was counted as the newest
+          # of its prefix: the first Dependabot PR's mingw entry (05:38) had
+          # master's deleted, and the next push to master compiled cold for
+          # 30 minutes. And a run cancelled before it compiled anything
+          # still saves (`if: always()`, ccache-action's post step): a 0 MB
+          # mingw entry and a 1 MB macOS one, each newest, each taking the
+          # full entry before it. Nothing a build leaves is under 5 MiB.
           gh api --paginate "repos/$REPO/actions/caches?per_page=100" \
-            --jq '.actions_caches[] | "\(.created_at)\t\(.id)\t\(.key)"' \
+            --jq '.actions_caches[] | "\(.created_at)\t\(.id)\t\(.size_in_bytes)\t\(.ref)\t\(.key)"' \
             | sort -r \
-            | while IFS="$(printf '\t')" read -r created id key; do
+            | while IFS="$(printf '\t')" read -r created id size ref key; do
                 prefix=$(printf '%s' "$key" \
                   | sed -E 's/-20[0-9]{2}-[0-9]{2}-[0-9]{2}T.*$//; s/-[0-9a-f]{40}$//')
                 [ "$prefix" = "$key" ] && continue     # no per-run suffix: not ours to prune
-                if grep -qxF "$prefix" /tmp/seen 2>/dev/null; then
+                if [ "$size" -lt 5242880 ]; then
+                  echo "delete empty:      $key"
+                  gh api -X DELETE "repos/$REPO/actions/caches/$id" >/dev/null || true
+                elif grep -qxF "$ref $prefix" /tmp/seen 2>/dev/null; then
                   echo "delete superseded: $key"
                   gh api -X DELETE "repos/$REPO/actions/caches/$id" >/dev/null || true
                 else
-                  echo "keep newest:      $key"
-                  echo "$prefix" >> /tmp/seen
+                  echo "keep newest:      $key ($ref)"
+                  echo "$ref $prefix" >> /tmp/seen
                 fi
               done
           echo "--- budget after prune ---"
