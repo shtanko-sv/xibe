@@ -3,6 +3,7 @@
 // Settings::background_notify (idle "turn" starts a turn, idle "message"
 // only appends, "off" drops) or, mid-turn, on the next tool result.
 
+#include <algorithm>
 #include <chrono>
 #include <fstream>
 #include <optional>
@@ -559,6 +560,21 @@ bool logged(const maya::unlocked& cap, const std::string& id, const std::string&
     }
     return false;
 }
+
+// A job that prints a numbered line every 100 ms. The test used to wait for a
+// single line printed half a second in, taking it that process_start had
+// answered by then; on a slow machine (the macOS runners) the start outlasted
+// the half second and its own reply took the line.
+constexpr const char* kTicker = "i=0; while :; do i=$((i+1)); echo TICK-$i-; sleep 0.1; done";
+
+// The line the job prints next. Asked after a reply, so no reply has it yet.
+std::string next_tick(const maya::unlocked& cap, const std::string& id) {
+    const auto j = listed(cap, id);
+    REQUIRE(j.has_value());
+    std::ifstream f(j->log);
+    const std::string all{std::istreambuf_iterator<char>(f), {}};
+    return "TICK-" + std::to_string(std::count(all.begin(), all.end(), '\n') + 1) + "-";
+}
 }  // namespace
 
 // Asking a session "are you done?" used to be a zero-byte read, which took
@@ -571,16 +587,18 @@ TEST_CASE("bg jobs: stopping a job, or mistyping an id, loses none of its unread
         tools::CallContext ctx;
         ctx.reader = "test:unread";
 
-        const auto a = start_job(cap, "sleep 0.5; echo LATE-LINE-A; exec sleep 30", ctx.reader);
-        REQUIRE(logged(cap, a, "LATE-LINE-A"));
+        const auto a = start_job(cap, kTicker, ctx.reader);
+        const auto late_a = next_tick(cap, a);
+        REQUIRE(logged(cap, a, late_a));
         auto stopped = tool::DynamicDispatch::execute(cap, "process_stop",
                                                       nlohmann::json{{"id", a}}, ctx);
         REQUIRE(stopped.has_value());
         CHECK(stopped->text.starts_with("Stopped "));
-        CHECK(stopped->text.find("LATE-LINE-A") != std::string::npos);
+        CHECK(stopped->text.find(late_a) != std::string::npos);
 
-        const auto b = start_job(cap, "sleep 0.5; echo LATE-LINE-B; exec sleep 30", ctx.reader);
-        REQUIRE(logged(cap, b, "LATE-LINE-B"));
+        const auto b = start_job(cap, kTicker, ctx.reader);
+        const auto late_b = next_tick(cap, b);
+        REQUIRE(logged(cap, b, late_b));
         auto wrong = tool::DynamicDispatch::execute(cap, "process_poll",
                                                     nlohmann::json{{"id", "proc-nope"}}, ctx);
         REQUIRE_FALSE(wrong.has_value());
@@ -588,7 +606,7 @@ TEST_CASE("bg jobs: stopping a job, or mistyping an id, loses none of its unread
         auto polled = tool::DynamicDispatch::execute(cap, "process_poll",
                                                      nlohmann::json{{"id", b}, {"wait_ms", 0}}, ctx);
         REQUIRE(polled.has_value());
-        CHECK(polled->text.find("LATE-LINE-B") != std::string::npos);
+        CHECK(polled->text.find(late_b) != std::string::npos);
         REQUIRE(tool::DynamicDispatch::execute(cap, "process_stop",
                                                nlohmann::json{{"id", b}}, ctx).has_value());
         (void)bg::take(cap, ctx.reader);
