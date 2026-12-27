@@ -4,6 +4,8 @@ All notable changes to xibe (called agentty up to 0.9.77). Versions follow [SemV
 
 ## [Unreleased]
 
+## [0.9.86] - 2026-12-27
+
 ### Changed
 - **Quitting is immediate.** xibe took half a second to exit after the quit
   key, waiting for the watchers of background work to notice; it takes a few
