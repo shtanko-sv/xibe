@@ -198,6 +198,14 @@ terminal.
 4. `TERM` conventions (`*-256color` → 256, etc.).
 5. Otherwise 16 colours — the safe floor.
 
+`COLORTERM` does not cross ssh, so a terminal that steps 4 or 5 put at 256
+or 16 is **asked** at startup (maya `style/terminal_depth.hpp`): a 24-bit
+colour is set and the pen read back, and it is asked whether it has
+synchronized output, which only 24-bit terminals do. Either answer makes it
+truecolor, and then its own colours are measured, which is what native's
+tints and filled panels are made of. It is never asked past `NO_COLOR`,
+`TERM=dumb` or `MAYA_COLOR`.
+
 Background polarity reads `COLORFGBG` and reports **"not reported"**
 rather than guessing. Guessing was the original bug (issue #37): a dark
 theme assumed on a light terminal is unreadable, and the assumption is

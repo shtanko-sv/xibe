@@ -4,6 +4,16 @@ All notable changes to xibe (called agentty up to 0.9.77). Versions follow [SemV
 
 ## [Unreleased]
 
+### Fixed
+- **Over ssh, xibe draws in 24-bit colour again.** `COLORTERM` does not
+  cross ssh, so on the far side a truecolor terminal looked like a 256-colour
+  one: the native theme's panels fell back to square frames, and tints and
+  diff bands were drawn from the 256 palette. xibe now asks the terminal at
+  startup (in the write it already sends, so no extra wait) and believes one
+  that reads a 24-bit colour back or has synchronized output. Appearance →
+  Colors shows the result. `MAYA_COLOR`, `NO_COLOR` and `TERM=dumb` still
+  decide first.
+
 ## [0.9.86] - 2026-12-27
 
 ### Changed

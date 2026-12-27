@@ -132,6 +132,9 @@ jobs:
     name: build + test (linux gcc)
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    permissions:
+      contents: read
+      actions: write   # a step deletes the ccache entry it restored
     steps:
       - uses: actions/checkout@v5
         with:
@@ -251,6 +254,26 @@ jobs:
         # test) MINUS the perf probes/benches, which never gate — see the
         # derived aggregate in cmake/XibeTestRegistry.cmake.
         run: cmake --build build -j"$(nproc)" --target all tests_gating
+
+      - name: Drop the ccache entry this run restored
+        # As in ci.yml's linux lane: the post step saves 2.7 GB under a new
+        # key and leaves the entry it restored, and two of them put the repo
+        # over GitHub's 10 GB cap. On 2026-12-27 a nightly's second copy
+        # evicted both of push CI's compile caches (linux and macOS); the
+        # release commit's CI then built cold and was stopped at its
+        # 30-minute limit. Here and not last: a failed test must not leave
+        # two copies either.
+        if: success()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/caches?per_page=100&key=ccache-nightly-linux-gcc16-release-&ref=$GITHUB_REF" \
+            --jq '.actions_caches[] | "\(.id)\t\(.key)"' \
+            | while IFS="$(printf '\t')" read -r id key; do
+                echo "delete: $key"
+                gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/caches/$id" >/dev/null || true
+              done
 
       - name: Test
         # -LE perf skips the perf-labelled ctest entries (e.g. long_session_bench)

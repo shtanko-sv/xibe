@@ -777,6 +777,22 @@ TEST_CASE("appearance: usable on the terminals issue #37 reported") {
         const auto r = ui_prefs::resolve(p, xibe::ui_prefs::detect(true));
         CHECK(r.theme == &maya::theme::native);
     });
+
+    // COLORTERM does not cross ssh: TERM=xterm-256color is all the far side
+    // sees. maya asks the terminal, and "auto" follows what it answered. A
+    // depth the user chose stands.
+    with_env({"xterm-256color", nullptr, nullptr, nullptr}, [&] {
+        const auto d = xibe::ui_prefs::detect(true);
+        CHECK(ui_prefs::resolve(ui_prefs::Prefs{}, d).tier == maya::theme::ColorTier::Ansi256);
+        maya::theme::set_terminal_truecolor();     // an answer nobody asked for
+        CHECK(ui_prefs::resolve(ui_prefs::Prefs{}, d).tier == maya::theme::ColorTier::Ansi256);
+        maya::theme::set_terminal_depth_asked();
+        maya::theme::set_terminal_truecolor();
+        CHECK(ui_prefs::resolve(ui_prefs::Prefs{}, d).tier == maya::theme::ColorTier::TrueColor);
+        ui_prefs::Prefs p; p.tier = ui_prefs::ColorTier::Ansi256;
+        CHECK(ui_prefs::resolve(p, d).tier == maya::theme::ColorTier::Ansi256);
+        maya::theme::clear_terminal_depth();
+    });
 }
 
 // Every knob that changes RESOLVED COLOUR must invalidate what is already

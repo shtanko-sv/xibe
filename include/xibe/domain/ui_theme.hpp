@@ -15,6 +15,7 @@
 
 #include <maya/device.hpp>       // app_set_theme — the renderer-side sink
 #include <maya/style/schemes.hpp>
+#include <maya/style/terminal_depth.hpp>   // terminal_truecolor: what the terminal answered when asked
 #include <maya/style/theme.hpp>
 
 #include "xibe/domain/ui_prefs.hpp"
@@ -79,13 +80,15 @@ struct Detected {
     return {maya::theme::detect_tier(tty), maya::theme::detect_polarity()};
 }
 
-// Resolve. Pure: the terminal's side comes in as `d`.
+// Resolve. The terminal's side comes in as `d`, plus the one thing it can
+// only say once it is asked: that it draws 24-bit colour (COLORTERM does not
+// cross ssh; maya asks at startup, maya/style/terminal_depth.hpp).
 [[nodiscard]] inline Resolved resolve(const Prefs& p, const Detected& d) {
     Resolved r;
 
     // Tier: detection unless overridden.
     if (p.tier == ColorTier::Auto) {
-        r.tier = d.tier;
+        r.tier = maya::theme::terminal_truecolor() ? maya::theme::ColorTier::TrueColor : d.tier;
         r.tier_detected = true;
     } else {
         r.tier = to_maya(p.tier);
