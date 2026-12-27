@@ -4,6 +4,8 @@ All notable changes to xibe (called agentty up to 0.9.77). Versions follow [SemV
 
 ## [Unreleased]
 
+## [0.9.87] - 2026-12-27
+
 ### Fixed
 - **Over ssh, xibe draws in 24-bit colour again.** `COLORTERM` does not
   cross ssh, so on the far side a truecolor terminal looked like a 256-colour
