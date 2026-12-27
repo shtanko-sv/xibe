@@ -136,8 +136,9 @@ jobs:
       contents: read
       actions: write   # a step deletes the ccache entry it restored
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Init submodules (HTTPS, race-tolerant)
         # Submodule pushes can lag GitHub replica propagation, so a fresh
@@ -180,7 +181,7 @@ jobs:
           done
 
       - name: ccache
-        uses: hendrikmuhs/ccache-action@v1.2
+        uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
         with:
           key: nightly-linux-gcc16-release
           # 2G was SMALLER THAN ONE BUILD's output. The post-job report read
@@ -324,8 +325,9 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 300
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Init submodules (HTTPS, race-tolerant)
         run: |
@@ -342,7 +344,7 @@ jobs:
         run: brew install gcc@16 ninja ccache ripgrep || true
 
       - name: ccache
-        uses: hendrikmuhs/ccache-action@v1.2
+        uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
         with:
           key: nightly-macos-gcc16
           max-size: 1G
@@ -394,8 +396,9 @@ jobs:
     # saved no ccache, so every run after it started cold and died too.
     timeout-minutes: 50
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Init submodules (HTTPS, race-tolerant)
         run: |
@@ -424,7 +427,7 @@ jobs:
             echo "apt failed (attempt $i), retrying in 30s"; sleep 30
           done
       - name: ccache
-        uses: hendrikmuhs/ccache-action@v1.2
+        uses: hendrikmuhs/ccache-action@d13549f86cd58e3d99fb3f66158fef93990948af # v1.2.28
         with:
           key: linux-gcc16-asan-ubsan
           # 600M held LESS THAN ONE BUILD: "0.6 / 0.6 GB (97.97%), Cleanups:
@@ -540,8 +543,9 @@ jobs:
       contents: read
       actions: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Init submodules (HTTPS, race-tolerant)
         shell: bash
@@ -556,7 +560,7 @@ jobs:
           done
           git submodule update --init --recursive --force
       - name: Cache vcpkg binary packages
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: C:\Users\runneradmin\AppData\Local\vcpkg\archives
           key: vcpkg-x64-windows-static-openssl-nghttp2-v1
@@ -582,7 +586,7 @@ jobs:
       # symbols just live in the objects, and this lane links nothing that
       # reads a .pdb anyway.
       - name: sccache
-        uses: mozilla-actions/sccache-action@v0.0.11
+        uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
       # Ninja invokes cl.exe directly, so it needs the MSVC environment that
       # the Visual Studio generator would otherwise set up for itself.
       # Ninja itself is preinstalled on windows-latest.
@@ -697,8 +701,9 @@ jobs:
       run:
         shell: msys2 {0}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Init submodules (HTTPS, race-tolerant)
         shell: bash
@@ -711,7 +716,7 @@ jobs:
             sleep $((attempt * 10))
           done
           git submodule update --init --recursive --force
-      - uses: msys2/setup-msys2@v2
+      - uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
         with:
           msystem: UCRT64
           update: true
@@ -743,7 +748,7 @@ jobs:
         # cancelled build still banks the objects it managed to compile, so
         # the next run starts warmer, finishes sooner, and eventually stops
         # being cancelled at all.
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: D:\a\_temp\msys64\home\runneradmin\.ccache
           key: windows-mingw-ucrt64-ccache-${{ github.sha }}
@@ -774,7 +779,7 @@ jobs:
       # (a re-run of the same commit is a no-op, not an error).
       - name: ccache dir (save)
         if: always()
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: D:\a\_temp\msys64\home\runneradmin\.ccache
           key: windows-mingw-ucrt64-ccache-${{ github.sha }}
@@ -859,8 +864,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Init submodules (HTTPS, race-tolerant)
         run: |
@@ -919,7 +925,7 @@ jobs:
           sh tests/fuzz/run.sh 60
       - name: Keep fuzz crash inputs
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: fuzz-crashes
           path: build-fuzz/crashes
@@ -943,7 +949,9 @@ jobs:
     timeout-minutes: 60
     container: archlinux:base-devel
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - name: Deps
         run: pacman -Syu --noconfirm --needed git cmake ninja openssl libnghttp2   # -Syu: Arch has no partial upgrades
       - name: makepkg --nobuild (fetch + prepare + configure)

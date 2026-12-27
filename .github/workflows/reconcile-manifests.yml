@@ -57,7 +57,9 @@ jobs:
       scoop: ${{ steps.r.outputs.scoop }}
       aur: ${{ steps.r.outputs.aur }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - id: m
         run: |
           # Priority: explicit dispatch input > CMake project version > the
@@ -147,7 +149,9 @@ jobs:
       TAG: ${{ needs.meta.outputs.tag }}
       TAP_TOKEN: ${{ secrets.TAP_TOKEN }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - name: Re-pin formula from SHA256SUMS
         if: ${{ env.TAP_TOKEN != '' }}
         run: |
@@ -184,7 +188,9 @@ jobs:
       TAG: ${{ needs.meta.outputs.tag }}
       SCOOP_TOKEN: ${{ secrets.SCOOP_TOKEN }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - name: Re-pin manifest from SHA256SUMS
         if: ${{ env.SCOOP_TOKEN != '' }}
         run: |
@@ -220,7 +226,9 @@ jobs:
       TAG: ${{ needs.meta.outputs.tag }}
       AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - name: Re-pin PKGBUILD from SHA256SUMS
         if: ${{ env.AUR_SSH_KEY != '' }}
         run: |

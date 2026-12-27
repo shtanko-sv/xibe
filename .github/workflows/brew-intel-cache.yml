@@ -42,7 +42,7 @@ jobs:
           v=$(brew info --json=v2 gcc openssl@3 | jq -r '[.formulae[] | .name + "-" + .versions.stable] | join("_")')
           echo "key=brew-intel-v1-$v" >> "$GITHUB_OUTPUT"
       - id: restore
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: |
             /usr/local/Cellar/gcc
@@ -55,7 +55,7 @@ jobs:
           HOMEBREW_NO_AUTO_UPDATE: "1"
         run: brew install gcc openssl@3
       - if: steps.restore.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: |
             /usr/local/Cellar/gcc
@@ -67,7 +67,7 @@ jobs:
       # and go red if it still isn't there.
       - id: saved
         if: steps.restore.outputs.cache-hit != 'true'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: |
             /usr/local/Cellar/gcc
@@ -75,7 +75,7 @@ jobs:
           key: ${{ steps.key.outputs.key }}
           lookup-only: true
       - if: steps.restore.outputs.cache-hit != 'true' && steps.saved.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: |
             /usr/local/Cellar/gcc
@@ -83,7 +83,7 @@ jobs:
           key: ${{ steps.key.outputs.key }}
       - id: saved2
         if: steps.restore.outputs.cache-hit != 'true' && steps.saved.outputs.cache-hit != 'true'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: |
             /usr/local/Cellar/gcc
@@ -102,7 +102,7 @@ jobs:
       # the same way the release does, so a release never finds out first.
       - name: Restore the cache to check it
         if: steps.restore.outputs.cache-hit == 'true'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: |
             /usr/local/Cellar/gcc
