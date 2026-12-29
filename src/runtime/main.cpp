@@ -672,7 +672,7 @@ void print_check(maya::report::Mark m, const std::string& sentence, const std::s
     rep::print(rep::doc(std::move(rows)));
 }
 
-void print_usage() {
+void print_usage(FILE* stream) {
     using namespace help_ui;
     constexpr int kCmdGutter  = 20;   // "  mcp-logout <srv>  "
     constexpr int kOptGutter  = 23;   // "  -w, --workspace DIR " + a space
@@ -825,11 +825,11 @@ void print_usage() {
     // well — below 60 the description column is too narrow to be worth
     // having, and beyond 100 the eye loses the line on the way back.
     int w = 80;
-    if (::isatty(fileno(stderr))) {
+    if (::isatty(fileno(stream))) {
         const int tw = maya::detail::detect_terminal_width();
         if (tw > 0) w = std::clamp(tw, 60, 100);
     }
-    std::fputs(maya::render_to_string(body, w).c_str(), stderr);
+    std::fputs(maya::render_to_string(body, w).c_str(), stream);
 }
 
 struct Args {
@@ -1404,7 +1404,7 @@ int run_main(int argc, char** argv, const maya::unlocked& cap) {
         if (!cwd_ec) { banner += " cwd="; banner += cwd.string(); }
         xibe::logx::session_banner(banner);
     }
-    if (args.bad)                    { print_usage(); return 2; }
+    if (args.bad)                    { print_usage(stderr); return 2; }
 
     // ── Startup banner ────────────────────────────────────────────────
     // ONE line, first in every log, naming the build and the machine.
@@ -1452,7 +1452,7 @@ int run_main(int argc, char** argv, const maya::unlocked& cap) {
             "xibe {} os={} arch={} build={} pid={}",
             ::xibe::version(), os_name, arch_name, build_kind, pid_ll);
 
-    if (args.subcommand == "help")    { print_usage();   return 0; }
+    if (args.subcommand == "help")    { print_usage(stdout);   return 0; }
     if (args.subcommand == "version") { print_version(); return 0; }
     if (args.subcommand == "diagnostics") return cmd_diagnostics();
 
